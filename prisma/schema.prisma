@@ -1,0 +1,56 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model EventSubmission {
+  id                String   @id @default(cuid())
+  username          String
+  submittedBy       String
+  sdgGoal           String
+  facultyCoordinator String
+  activityTitle     String
+  venue             String
+  date              DateTime
+  beneficiaries     Int
+  resourcePerson    String?
+  photosLink        String?
+  reportLink        String?
+  submittedAt       DateTime @default(now())
+  status            String   @default("Pending")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  password  String
+  name      String
+  role      String   @default("faculty") // "admin" or "faculty"
+  email     String?  // Optional for now to support existing users
+  createdAt DateTime @default(now())
+  passwordResetTokens PasswordResetToken[]
+}
+
+model PasswordResetRequest {
+  id          String   @id @default(cuid())
+  username    String
+  newPassword String
+  status      String   @default("Pending") // Pending, Approved, Rejected
+  createdAt   DateTime @default(now())
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expires   DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
